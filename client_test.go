@@ -315,6 +315,9 @@ func TestVoidTransaction(t *testing.T) {
 		if r.Method != "POST" || r.URL.Path != "/v2/txns/uuid-1/void" {
 			t.Errorf("expected POST /v2/txns/uuid-1/void, got %s %s", r.Method, r.URL.Path)
 		}
+		if ct := r.Header.Get("Content-Type"); ct != "application/x-www-form-urlencoded" {
+			t.Errorf("expected form content type, got %q", ct)
+		}
 		json.NewEncoder(w).Encode(TxnModificationResponse{TxnUUID: "uuid-1", Status: "VOID_INITIATED", StatusID: 32})
 	})
 	defer ts.Close()

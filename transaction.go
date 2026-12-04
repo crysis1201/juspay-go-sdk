@@ -57,7 +57,10 @@ func (c *Client) CaptureTransaction(ctx context.Context, auth MerchantAuth, txnU
 // with the final status (VOIDED / VOID_FAILED) delivered via webhook / order status.
 // POST /v2/txns/{txn_uuid}/void
 func (c *Client) VoidTransaction(ctx context.Context, auth MerchantAuth, txnUUID string) (*TxnModificationResponse, []byte, error) {
-	respBody, err := c.doRequest(ctx, "POST", "/v2/txns/"+url.PathEscape(txnUUID)+"/void", nil, auth)
+	// Juspay rejects an empty application/json body ("Failed while parsing your request."), so send an
+	// empty form like capture does.
+	respBody, err := c.doRequestWithContentType(ctx, "POST", "/v2/txns/"+url.PathEscape(txnUUID)+"/void",
+		"application/x-www-form-urlencoded", strings.NewReader(""), auth)
 	if err != nil {
 		return nil, nil, err
 	}
